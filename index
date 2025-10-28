@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!__my first prject__>
+    <!__members 5__>
+    <!__ujval backend manager__>
+    <!__saksham frontend manager__>
+    <!__anubhav git hub manger__>
+    <!__aryavardhan project manager__>
+    <!__manthan testing and structure design manager__>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streak Pad Sign-in</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFFFFF; /* White */
+            position: relative;
+            overflow-x: hidden;
+        }
+        .streak-pad-title {
+            font-family: 'Dancing Script', cursive;
+        }
+        .form-card {
+            background-color: #F8F9FA; /* Off-white */
+            border: 1px solid #E0E0E0; /* Light gray */
+            animation: fadeInScale 1s ease-out forwards;
+            opacity: 0;
+            position: relative;
+            z-index: 10;
+        }
+        .input-field {
+            background-color: #E8F0FE; /* Very light blue */
+            border: 1px solid #C4D7F5; /* A bit darker light blue */
+        }
+        .glowing-shadow {
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05),
+                        0 0 20px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Keyframe animation for the app name pop-up */
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) translateY(20px);
+            }
+            70% {
+                opacity: 1;
+                transform: scale(1.1) translateY(-5px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Keyframe animation for the form card fade-in and scale */
+        @keyframes fadeInScale {
+            0% {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Apply pop-in animation to the app name */
+        .app-name-animation {
+            animation: popIn 0.8s ease-out forwards;
+        }
+
+        /* Delayed animation for the tagline */
+        .tagline-animation {
+            animation: fadeInScale 0.8s ease-out 0.3s forwards;
+            opacity: 0;
+        }
+
+        /* Terms and Conditions Section Styles */
+        .terms-section {
+            display: none;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .terms-section.show {
+            display: block;
+            max-height: 500px;
+        }
+
+        /* Particle Background Styles (New gentle sparkle effect) */
+        #particle-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            animation: sparkle 3s infinite ease-in-out;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    
+    <script src="https://unpkg.com/@supabase-js"></script>
+    <script>
+      const SUPABASE_URL = "https://vhntdnfptzachpjxwqmv.supabase.co";
+      const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZobnRkbmZwdHphY2hwanh3cW12Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgzOTA2NDQsImV4cCI6MjA3Mzk2NjY0NH0.lKojLwG6gey9jEw-SJpXf5YZyQAfzPv5VzMXZL-amfI";
+      const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    </script>
+    
+    <div id="particle-background"></div>
+
+    <header class="text-center py-6 relative z-10">
+        <div class="flex items-center justify-center space-x-4 mb-2">
+            <h1 class="text-6xl font-extrabold text-blue-800 streak-pad-title app-name-animation">Streak Pad</h1>
+        </div>
+        <p class="text-gray-500 font-light italic tagline-animation">A quick-fire way to capture your thoughts.</p>
+    </header>
+
+    <main class="flex items-center justify-center min-h-screen p-4">
+        <div class="form-card w-full sm:max-w-md p-8 md:p-10 rounded-2xl shadow-xl glowing-shadow text-gray-900 transition-all duration-300 transform hover:scale-[1.01]">
+            
+            <div class="mb-8 p-4 bg-gray-100 rounded-lg text-sm text-center border border-gray-200">
+                <p class="text-gray-800 mb-2 font-semibold">Welcome! Streak Pad is your go-to app for:</p>
+                <ul class="list-disc list-inside text-left text-gray-600 space-y-1">
+                    <li><span class="text-gray-900 font-medium">Quick Notes:</span> Jot down ideas before they escape.</li>
+                    <li><span class="text-gray-900 font-medium">To-Do Lists:</span> Blast away your tasks one by one.</li>
+                    <li><span class="text-gray-900 font-medium">Brainstorming:</span> Capture every stray thought like cosmic dust.</li>
+                </ul>
+            </div>
+
+            <form id="signInForm" onsubmit="handleSignIn(event)" class="space-y-6">
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <input type="email" id="email" name="email" required 
+                           class="w-full input-field px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 transition-colors duration-200">
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="password" name="password" required 
+                           class="w-full input-field px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 transition-colors duration-200">
+                </div>
+
+                <button type="submit" 
+                        class="w-full py-3 mt-4 text-center text-white font-bold bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg shadow-md hover:from-blue-600 hover:to-indigo-700 transition-all duration-300 transform hover:scale-105">
+                    Sign In
+                </button>
+            </form>
+
+            <form id="signUpForm" onsubmit="handleSignUp(event)" class="space-y-6 hidden">
+                <div>
+                    <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" required 
+                           class="w-full input-field px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 transition-colors duration-200">
+                </div>
+
+                <div>
+                    <label for="signUpEmail" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <input type="email" id="signUpEmail" name="signUpEmail" required 
+                           class="w-full input-field px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 transition-colors duration-200">
+                </div>
+
+                <div>
+                    <label for="location" class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                    <input type="text" id="location" name="location" required 
+                           class="w-full input-field px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 transition-colors duration-200">
+                </div>
+
+                <div>
+                    <label for="phoneNumber" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                    <input type="tel" id="phoneNumber" name="phoneNumber"
+                           class="w-full input-field px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 transition-colors duration-200">
+                </div>
+
+                <div>
+                    <label for="signUpPassword" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="signUpPassword" name="signUpPassword" required 
+                           class="w-full input-field px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 transition-colors duration-200">
+                </div>
+
+                <div>
+                    <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required 
+                           class="w-full input-field px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 transition-colors duration-200">
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <input type="radio" id="terms" name="termsAndConditions" required
+                           class="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500 transition duration-200">
+                    <label for="terms" class="text-sm text-gray-700">I agree to the 
+                        <a href="#" onclick="toggleTerms(event)" class="text-blue-500 hover:underline">Terms and Conditions</a>
+                    </label>
+                </div>
+                
+                <div id="termsDetails" class="terms-section mt-4 p-4 text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-lg">
+                    <h3 class="font-bold text-gray-800 mb-2">Streak Pad Terms of Service</h3>
+                    <p class="mb-2">By using Streak Pad, you agree to the following terms:</p>
+                    <ol class="list-decimal list-inside space-y-2">
+                        <li>**Account Responsibility:** You are responsible for all activity under your account. Keep your password secure.</li>
+                        <li>**Content Usage:** All notes and content created by you are your sole responsibility. We are not liable for any content you store.</li>
+                        <li>**Data Privacy:** We collect and use personal data as described in our Privacy Policy. By agreeing to these terms, you also agree to our Privacy Policy.</li>
+                        <li>**Service Modification:** We reserve the right to modify or terminate the service at any time without prior notice.</li>
+                        <li>**Acceptable Use:** Do not use the service for any illegal or unauthorized purpose.</li>
+                    </ol>
+                    <div class="mt-4 text-center">
+                        <a href="#" onclick="toggleTerms(event)" class="text-blue-500 font-semibold hover:underline">Hide Details</a>
+                    </div>
+                </div>
+
+                <button type="submit" 
+                        class="w-full py-3 mt-4 text-center text-white font-bold bg-gradient-to-r from-teal-500 to-green-500 rounded-lg shadow-md hover:from-teal-600 hover:to-green-600 transition-all duration-300 transform hover:scale-105">
+                    Sign Up
+                </button>
+            </form>
+
+            <div class="mt-6 text-center text-sm">
+                <p id="signInToggle" class="text-gray-600">
+                    Don't have an account? 
+                    <a href="#" onclick="toggleForms('signUp')" class="text-blue-500 hover:underline font-semibold">Sign Up</a>
+                </p>
+                <p id="signUpToggle" class="text-gray-600 hidden">
+                    Already have an account? 
+                    <a href="#" onclick="toggleForms('signIn')" class="text-blue-500 hover:underline font-semibold">Sign In</a>
+                </p>
+            </div>
+
+            <div id="messageBox" class="mt-6 text-center text-sm font-medium transition-all duration-300 opacity-0 h-0 overflow-hidden"></div>
+        </div>
+    </main>
+
+    <footer class="text-center py-4 text-gray-500 text-sm">
+        <p>&copy; 2025 Streak Pad. All rights reserved.</p>
+    </footer>
+
+    <script>
+        function showMessage(message, type = 'info') {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.textContent = message;
+            messageBox.style.height = 'auto'; // Make visible
+            messageBox.style.opacity = '1';
+
+            // Set color based on message type
+            if (type === 'error') {
+                messageBox.classList.add('text-red-600');
+                messageBox.classList.remove('text-green-600', 'text-gray-600');
+            } else if (type === 'success') {
+                messageBox.classList.add('text-green-600');
+                messageBox.classList.remove('text-red-600', 'text-gray-600');
+            } else {
+                messageBox.classList.add('text-gray-600');
+                messageBox.classList.remove('text-red-600', 'text-green-600');
+            }
+        }
+
+        function toggleForms(formType) {
+            const signInForm = document.getElementById('signInForm');
+            const signUpForm = document.getElementById('signUpForm');
+            const signInToggle = document.getElementById('signInToggle');
+            const signUpToggle = document.getElementById('signUpToggle');
+            const termsDetails = document.getElementById('termsDetails');
+
+            if (formType === 'signUp') {
+                signInForm.classList.add('hidden');
+                signUpForm.classList.remove('hidden');
+                signInToggle.classList.add('hidden');
+                signUpToggle.classList.remove('hidden');
+                termsDetails.classList.remove('show'); // Hide terms on form switch
+            } else {
+                signInForm.classList.remove('hidden');
+                signUpForm.classList.add('hidden');
+                signInToggle.classList.remove('hidden');
+                signUpToggle.classList.add('hidden');
+            }
+            showMessage(''); // Clear any previous messages
+        }
+
+        function toggleTerms(event) {
+            event.preventDefault(); // Prevents the page from jumping
+            const termsSection = document.getElementById('termsDetails');
+            termsSection.classList.toggle('show');
+        }
+
+        // Basic sign-in handler (logs to console for demonstration)
+        function handleSignIn(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            console.log("Attempting to sign in to Streak Pad...");
+            console.log("Email:", email);
+            console.log("Password:", password.length > 0 ? "********" : "");
+
+            showMessage("Signing in...", 'info');
+
+            setTimeout(() => {
+                showMessage("Signed in successfully! Welcome back.", 'success');
+            }, 1500);
+        }
+
+        // Basic sign-up handler (logs to console for demonstration)
+        function handleSignUp(event) {
+            event.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('signUpEmail').value;
+            const location = document.getElementById('location').value;
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            const password = document.getElementById('signUpPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const termsAccepted = document.getElementById('terms').checked;
+
+            if (password !== confirmPassword) {
+                showMessage("Error: Passwords do not match.", 'error');
+                return;
+            }
+
+            if (!termsAccepted) {
+                showMessage("Error: You must agree to the Terms and Conditions.", 'error');
+                return;
+            }
+
+            console.log("Attempting to sign up for Streak Pad...");
+            console.log("Full Name:", fullName);
+            console.log("Email:", email);
+            console.log("Location:", location);
+            console.log("Phone Number:", phoneNumber);
+            console.log("Password:", password.length > 0 ? "********" : "");
+            console.log("Terms Accepted:", termsAccepted);
+
+            showMessage("Signing up...", 'info');
+
+            setTimeout(() => {
+                showMessage("Account created successfully! You can now sign in.", 'success');
+                toggleForms('signIn'); 
+            }, 1500);
+        }
+
+        // Particle System JavaScript
+        const particleBackground = document.getElementById('particle-background');
+        const colors = ['#f0f0f0', '#e0e0e0', '#d0d0d0', '#c0c0c0'];
+
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            
+            const size = Math.random() * 2 + 1;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+
+            const startX = Math.random() * window.innerWidth;
+            const startY = Math.random() * window.innerHeight;
+            particle.style.left = `${startX}px`;
+            particle.style.top = `${startY}px`;
+
+            particle.style.animationDelay = `${Math.random() * 2}s`;
+            
+            particleBackground.appendChild(particle);
+
+            particle.addEventListener('animationend', () => {
+                particle.remove();
+            });
+        }
+
+        setInterval(createParticle, 300);
+    </script>
+
+</body>
+</html>
